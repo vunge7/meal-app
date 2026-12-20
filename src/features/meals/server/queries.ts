@@ -24,11 +24,22 @@ import { Category, SpringPageReponse } from "@/src/types/Category";
 // Identidade única de leitura e invalidação (ver actions.ts)
 export const CATEGORIES_TAG = 'categories';
 
+const PAGE_SIZE = 100;
+
 export async function getCategories(): Promise<Category[]> {
     'use cache'
     cacheLife('menu');
     cacheTag(CATEGORIES_TAG);
 
-    const response = await fetchClient<SpringPageReponse<Category>>('/categories');
-    return response.data.content;
+    // A API devolve as categorias por páginas (10 por omissão): lê todas, para não faltar nenhuma
+    const categories: Category[] = [];
+    let totalPages = 1;
+    for (let page = 0; page < totalPages; page++) {
+        const { data } = await fetchClient<SpringPageReponse<Category>>(
+            `/categories?pag=${page}&size=${PAGE_SIZE}`
+        );
+        categories.push(...data.content);
+        totalPages = data.totalPages;
+    }
+    return categories;
 }

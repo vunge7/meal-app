@@ -6,7 +6,9 @@ import { getCategories } from "@/src/features/meals/server/queries";
 import { pluralize } from "@/src/utils/format";
 import { categoryAnchor } from "@/src/features/meals/anchors";
 import { CategoryForm } from "./CategoryForm";
+import { CategoryManager } from "./CategoryManager";
 import { MealForm } from "./MealForm";
+import { MealManager } from "./MealManager";
 
 type AdminSectionProps = {
     title: string;
@@ -41,6 +43,7 @@ export async function AdminPanel() {
     }
 
     const categories = await getCategories();
+    const hasMeals = categories.some((category) => category.meals.length > 0);
 
     return (
         <div className={clsx(
@@ -56,12 +59,24 @@ export async function AdminPanel() {
                     <MealForm categories={categories} />
                 </AdminSection>
 
+                {hasMeals && (
+                    <AdminSection title="Pratos do menu" description="Altere ou elimine os pratos que já existem.">
+                        <MealManager categories={categories} />
+                    </AdminSection>
+                )}
+
                 <AdminSection title="Nova categoria" description="As categorias organizam o menu, por exemplo Grelhados ou Bebidas.">
                     <CategoryForm />
                 </AdminSection>
+
+                {categories.length > 0 && (
+                    <AdminSection title="Categorias do menu" description="Altere o nome ou elimine as categorias que já existem.">
+                        <CategoryManager categories={categories} />
+                    </AdminSection>
+                )}
             </div>
 
-            <aside className="lg:sticky lg:top-24">
+            <aside className="lg:sticky lg:top-6">
                 <h2 className="font-display text-2xl text-text">No menu</h2>
                 {categories.length === 0 ? (
                     <p className="mt-3 text-sm text-muted">Ainda não existem categorias.</p>
@@ -77,7 +92,7 @@ export async function AdminPanel() {
                                 )}>
                                 {category.meals.length > 0 ? (
                                     <Link
-                                        href={`/meals#${categoryAnchor(category.id)}`}
+                                        href={`/#${categoryAnchor(category.id)}`}
                                         className="font-bold text-text hover:text-primary-ink">
                                         {category.description}
                                     </Link>

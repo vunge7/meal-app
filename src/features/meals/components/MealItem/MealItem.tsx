@@ -2,21 +2,76 @@ import clsx from "clsx";
 import { MdChevronRight, MdStar } from "react-icons/md";
 
 import { Meal } from "@/src/types/Meal";
-import { formatPrice } from "@/src/utils/format";
+import { formatAmount } from "@/src/utils/format";
 import { mealImageUrl } from "../../images";
 import { MealPhoto } from "../MealPhoto/MealPhoto";
+import { MealPlate } from "../MealPlate/MealPlate";
+import { MealSheet } from "../MealSheet/MealSheet";
 
-// Uma linha do menu: nome · · · · preço, como num menu impresso
-export const MealItem = ({ meal }: { meal: Meal }) => {
-    const { title, description, price, badge, tag, details, imageName } = meal;
-    const photo = mealImageUrl(imageName);
+const MealTags = ({ badge, tag, className }: Pick<Meal, 'badge' | 'tag'> & { className?: string }) => {
+    if (!badge && !tag) return null;
 
     return (
-        <li className="group/item py-5 border-b border-line/70 last:border-b-0">
+        <p className={clsx("flex flex-wrap items-center gap-x-4 gap-y-1 text-sm", className)}>
+            {badge && (
+                <span className="inline-flex items-center gap-1 font-bold text-primary-ink">
+                    <MdStar aria-hidden size={16} />
+                    {badge}
+                </span>
+            )}
+            {tag && <span className="text-muted">{tag}</span>}
+        </p>
+    );
+};
+
+// Muitos pratos têm como descrição o próprio nome: nesse caso não se repete
+const extraDescription = ({ title, description }: Pick<Meal, 'title' | 'description'>) =>
+    description && description.trim().toLowerCase() !== title.trim().toLowerCase() ? description : null;
+
+// O valor em grande e a moeda pequena: é o preço que o olho procura
+const Price = ({ price, className }: { price: Meal['price']; className?: string }) => {
+    return (
+        <span className={clsx("whitespace-nowrap font-extrabold tabular-nums text-primary-ink", className)}>
+            {formatAmount(price)}
+            {Number.isFinite(Number(price)) && <span className="ml-1 text-[0.55em] font-bold">Kz</span>}
+        </span>
+    );
+};
+
+// Com fotografia: o prato redondo à esquerda e o texto ao lado, como nas cartas fotografadas.
+// O prato e o preço mandam; o nome é mais pequeno e a descrição só aparece se acrescentar algo.
+const PhotoRow = ({ meal, photo }: { meal: Meal; photo: string }) => {
+    const { title, price, badge, tag } = meal;
+    const description = extraDescription(meal);
+
+    return (
+        <div className="flex items-center gap-4">
+            {/* m-1.5: o anel e o espaço à volta ficam fora da caixa e não podem tocar na margem */}
+            <MealPlate src={photo} className="m-1.5" />
+            <div className="min-w-0 flex-1">
+                <h3 className="line-clamp-3 font-display text-lg leading-snug text-text">{title}</h3>
+                {description && (
+                    <p className="mt-1 line-clamp-2 text-sm leading-normal text-muted">
+                        {description}
+                    </p>
+                )}
+                <MealTags badge={badge} tag={tag} className="mt-1.5" />
+                <p className="mt-2.5">
+                    <Price price={price} className="text-[1.75rem] leading-none" />
+                </p>
+            </div>
+        </div>
+    );
+};
+
+// Sem fotografia: nome · · · · preço, como num menu impresso
+const TextRow = ({ meal }: { meal: Meal }) => {
+    const { title, description, price, badge, tag, details } = meal;
+
+    return (
+        <>
             <div className="flex items-baseline gap-3">
-                <h3 className="min-w-0 font-display text-xl leading-snug text-text">
-                    {title}
-                </h3>
+                <h3 className="min-w-0 font-display text-xl leading-snug text-text">{title}</h3>
                 <span
                     aria-hidden
                     className={clsx(
@@ -24,84 +79,74 @@ export const MealItem = ({ meal }: { meal: Meal }) => {
                         "border-b-2 border-dotted border-primary-ink/45",
                     )}
                 />
-                <span className="whitespace-nowrap text-lg font-extrabold tabular-nums text-primary-ink">
-                    {formatPrice(price)}
-                </span>
+                <Price price={price} className="text-xl" />
             </div>
+            {description && (
+                <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-normal text-muted">
+                    {description}
+                </p>
+            )}
+            <MealTags badge={badge} tag={tag} className="mt-2" />
+            {/* Só indica que a linha abre a ficha; o botão está no MealSheet */}
+            {details && (
+                <p aria-hidden className="mt-2 inline-flex items-center gap-0.5 text-sm font-bold text-text/80">
+                    Ingredientes e detalhes
+                    <MdChevronRight size={18} />
+                </p>
+            )}
+        </>
+    );
+};
 
-            <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                    {description && (
-                        <p className="mt-1.5 max-w-[60ch] leading-relaxed text-muted">
-                            {description}
-                        </p>
-                    )}
+// Conteúdo da ficha que abre ao tocar no prato
+const MealDetails = ({ meal, photo }: { meal: Meal; photo: string | null }) => {
+    const { title, price, badge, tag, details } = meal;
+    const description = extraDescription(meal);
 
-                    {(badge || tag) && (
-                        <p className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                            {badge && (
-                                <span className="inline-flex items-center gap-1 font-bold text-primary-ink">
-                                    <MdStar aria-hidden size={16} />
-                                    {badge}
-                                </span>
-                            )}
-                            {tag && <span className="text-muted">{tag}</span>}
-                        </p>
-                    )}
+    return (
+        <div className="px-5 pb-8">
+            {/* Lazy: o <dialog> fechado não é mostrado, por isso a fotografia só descarrega ao abrir */}
+            {photo && (
+                <MealPhoto
+                    src={photo}
+                    alt={`Fotografia de ${title}`}
+                    width={960}
+                    height={720}
+                    sizes="(min-width: 640px) 512px, 100vw"
+                    className="aspect-4/3 w-full rounded-xl bg-background object-cover"
+                    fallback={<p className="text-sm text-muted">Fotografia indisponível.</p>}
+                />
+            )}
 
-                    {(details || photo) && (
-                        <details className="group mt-3">
-                            <summary className={clsx(
-                                "inline-flex items-center gap-1",
-                                "cursor-pointer list-none [&::-webkit-details-marker]:hidden",
-                                "text-sm font-bold text-text/80",
-                                "transition-colors hover:text-primary-ink",
-                            )}>
-                                <MdChevronRight
-                                    aria-hidden
-                                    size={18}
-                                    className="transition-transform motion-reduce:transition-none group-open:rotate-90"
-                                />
-                                {details ? 'Ingredientes e detalhes' : 'Ver fotografia'}
-                            </summary>
-                            {details && (
-                                <p className="mt-2 ml-6 max-w-[60ch] whitespace-pre-line text-sm leading-relaxed text-muted">
-                                    {details}
-                                </p>
-                            )}
-                            {/* lazy: só é descarregada quando os detalhes se abrem */}
-                            {photo && (
-                                <MealPhoto
-                                    src={photo}
-                                    alt={`Fotografia de ${title}`}
-                                    width={960}
-                                    height={720}
-                                    sizes="(min-width: 640px) 480px, 100vw"
-                                    className="mt-3 aspect-[4/3] w-full max-w-[480px] rounded-lg bg-surface object-cover"
-                                    fallback={<p className="mt-2 ml-6 text-sm text-muted">Fotografia indisponível.</p>}
-                                />
-                            )}
-                        </details>
-                    )}
-                </div>
-
-                {/* À direita, por baixo do preço: os preços ficam alinhados com ou sem fotografia */}
-                {photo && (
-                    <MealPhoto
-                        src={photo}
-                        alt=""
-                        width={88}
-                        height={88}
-                        className={clsx(
-                            "mt-2.5 size-[88px] shrink-0",
-                            "rounded-lg",
-                            "bg-surface object-cover",
-                            // Com os detalhes abertos, a fotografia grande fica com a largura toda
-                            "group-has-[details[open]]/item:hidden",
-                        )}
-                    />
-                )}
+            <div className={clsx("flex items-baseline justify-between gap-4", photo && "mt-5")}>
+                <h2 className="font-display text-2xl leading-tight text-text">{title}</h2>
+                <Price price={price} className="text-3xl leading-none" />
             </div>
+            {description && <p className="mt-2 leading-relaxed text-muted">{description}</p>}
+            <MealTags badge={badge} tag={tag} className="mt-3" />
+
+            {details && (
+                <>
+                    <h3 className="mt-6 text-sm font-bold text-text">Ingredientes e detalhes</h3>
+                    <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">{details}</p>
+                </>
+            )}
+        </div>
+    );
+};
+
+export const MealItem = ({ meal }: { meal: Meal }) => {
+    const photo = mealImageUrl(meal.imageName);
+
+    return (
+        <li className="relative py-5 border-b border-line/70">
+            {photo ? <PhotoRow meal={meal} photo={photo} /> : <TextRow meal={meal} />}
+
+            {(photo || meal.details) && (
+                <MealSheet title={meal.title}>
+                    <MealDetails meal={meal} photo={photo} />
+                </MealSheet>
+            )}
         </li>
     );
 };

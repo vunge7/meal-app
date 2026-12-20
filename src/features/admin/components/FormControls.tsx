@@ -13,7 +13,14 @@ export const inputClassName = clsx(
     "bg-background",
     "text-text placeholder:text-muted/60",
     "outline-none transition-colors focus:border-primary-ink focus:ring-2 focus:ring-primary/30",
-    "file:mr-4 file:rounded-full file:border-0 file:bg-surface file:px-4 file:py-1.5 file:font-bold file:text-text",
+);
+
+// Botões secundários (alterar, cancelar...)
+export const secondaryButtonClassName = clsx(
+    "px-4 py-2",
+    "rounded-full border border-line",
+    "text-sm font-bold text-text",
+    "transition-colors hover:border-primary-ink hover:text-primary-ink disabled:opacity-60",
 );
 
 type FormFieldProps = {
@@ -37,8 +44,15 @@ export const FormField = ({ label, htmlFor, optional = false, hint, children }: 
     );
 };
 
+type SubmitButtonProps = {
+    label: string;
+    pendingLabel: string;
+    // Para ações que eliminam dados
+    danger?: boolean;
+};
+
 // Botão de envio: fica desativado enquanto a Server Action corre
-export const SubmitButton = ({ label, pendingLabel }: { label: string; pendingLabel: string }) => {
+export const SubmitButton = ({ label, pendingLabel, danger = false }: SubmitButtonProps) => {
     const { pending } = useFormStatus();
 
     return (
@@ -48,9 +62,11 @@ export const SubmitButton = ({ label, pendingLabel }: { label: string; pendingLa
             className={clsx(
                 "px-5 py-2.5",
                 "rounded-full",
-                "bg-primary",
-                "text-sm font-bold text-primary-contrast",
-                "transition-opacity hover:bg-primary/90 disabled:opacity-60",
+                "text-sm font-bold",
+                "transition-opacity disabled:opacity-60",
+                danger
+                    ? "bg-danger text-background hover:bg-danger/90"
+                    : "bg-primary text-primary-contrast hover:bg-primary/90",
             )}>
             {pending ? pendingLabel : label}
         </button>

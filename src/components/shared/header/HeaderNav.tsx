@@ -1,71 +1,36 @@
-'use client'
-
 import clsx from "clsx";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
 
 import halal from '@/public/images/halal.png';
 import { restaurant } from "@/src/config/restaurant";
 import { BrandMark } from "../BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
-const links = [
-    { href: '/meals', label: 'Menu' },
-    { href: '/admin', label: 'Gestão' },
-];
-
+// Sem links: o cliente chega pelo QR code da mesa e só precisa do menu; a gestão fica em /admin.
+// Não é fixo, para que no telemóvel a única barra fixa seja a das categorias.
 export const HeaderNav = () => {
-    const pathname = usePathname();
-
     return (
-        <header className={clsx(
-            "sticky top-0 z-40",
-            "w-full",
-            "border-b border-line",
-            "bg-background/90",
-            "backdrop-blur-md",
-        )}>
+        <header className="w-full border-b border-line">
             <nav className={clsx(
                 "flex items-center justify-between gap-4",
-                "w-full max-w-[1200px] h-16",
+                "w-full max-w-[1200px] h-14 sm:h-16",
                 "mx-auto px-4 sm:px-6",
             )}>
-                <Link href="/" className="flex items-center gap-3">
-                    <BrandMark size={40} />
-                    <span className="font-display text-xl text-text">{restaurant.name}</span>
+                <Link href="/" className="flex min-w-0 items-center gap-3">
+                    <BrandMark size={36} />
+                    <span className="truncate font-display text-lg text-text sm:text-xl">{restaurant.name}</span>
                 </Link>
 
-                <div className="flex items-center gap-1 sm:gap-2">
-                    {links.map(({ href, label }) => {
-                        const active = pathname.startsWith(href);
-                        return (
-                            <Link
-                                key={href}
-                                href={href}
-                                aria-current={active ? 'page' : undefined}
-                                className={clsx(
-                                    "px-3 py-2",
-                                    "rounded-full",
-                                    "text-sm font-bold",
-                                    "transition-colors",
-                                    active
-                                        ? "bg-primary text-primary-contrast"
-                                        : "text-muted hover:text-text",
-                                )}>
-                                {label}
-                            </Link>
-                        );
-                    })}
-
+                <div className="flex shrink-0 items-center gap-2">
                     <ThemeToggle />
 
                     <Image
                         src={halal}
-                        width={36}
-                        height={36}
+                        width={32}
+                        height={32}
                         alt="Certificado halal"
-                        className="ml-1 hidden rounded-full bg-white p-0.5 ring-1 ring-line sm:block"
+                        className="rounded-full bg-white p-0.5 ring-1 ring-line"
                     />
                 </div>
             </nav>

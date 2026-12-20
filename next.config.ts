@@ -47,6 +47,16 @@ const nextConfig: NextConfig = {
      '10.90.203.125',
      'localhost'
     ],
+  // O menu passou para "/" (é para onde aponta o QR code das mesas)
+  async redirects() {
+    return [
+      {
+        source: '/meals',
+        destination: '/',
+        permanent: true,
+      },
+    ]
+  },
   async rewrites() {
     return [
       {

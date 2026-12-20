@@ -6,6 +6,9 @@ const CONTENT_TYPES: Record<string, string> = {
     webp: 'image/webp',
 };
 
+// Ver serverActions.bodySizeLimit em next.config.ts
+export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
+
 /** Content-Type a partir do nome do ficheiro, ou null se o nome ou o formato não forem aceites. */
 export function imageContentType(fileName: string): string | null {
     const extension = /^[^/\\]+\.([a-z]+)$/i.exec(fileName)?.[1].toLowerCase();

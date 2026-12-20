@@ -1,7 +1,7 @@
 'use client'
 
 import clsx from "clsx";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ANCHOR_PREFIX, categoryAnchor } from "../../anchors";
 
 type CategoryLink = {
@@ -10,9 +10,10 @@ type CategoryLink = {
     count: number;
 };
 
-// Índice das categorias: destaca a secção que está a ser lida
+// Barra das categorias (a única zona fixa do menu): destaca a secção que está a ser lida
 export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) => {
     const [active, setActive] = useState(categories[0]?.id);
+    const listRef = useRef<HTMLUListElement>(null);
 
     useEffect(() => {
         const observer = new IntersectionObserver(
@@ -29,21 +30,37 @@ export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) =>
         return () => observer.disconnect();
     }, [categories]);
 
+    // No telemóvel a barra não cabe toda: centra a categoria activa (scrollIntoView mexeria também no scroll vertical)
+    useEffect(() => {
+        const list = listRef.current;
+        const link = list?.querySelector<HTMLElement>('[aria-current]');
+        if (!list || !link) return;
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        list.scrollTo({
+            left: link.offsetLeft - (list.clientWidth - link.offsetWidth) / 2,
+            behavior: smooth ? 'smooth' : 'auto',
+        });
+    }, [active]);
+
     return (
         <nav
             aria-label="Categorias do menu"
             className={clsx(
-                "sticky top-16 z-30 lg:top-24 lg:self-start",
-                "-mx-4 px-4 py-3 sm:-mx-6 sm:px-6 lg:mx-0 lg:p-0",
-                "border-b border-line lg:border-0",
-                "bg-background/95 lg:bg-transparent",
-                "backdrop-blur-md lg:backdrop-blur-none",
+                "sticky top-0 z-30",
+                "mt-6 -mx-4 px-4 py-1 sm:-mx-6 sm:px-6",
+                "border-b border-line",
+                "bg-background/95",
+                "backdrop-blur-md",
             )}>
-            <ul className={clsx(
-                "flex gap-2 lg:flex-col lg:gap-1",
-                "overflow-x-auto lg:overflow-visible",
-                "[scrollbar-width:none]",
-            )}>
+            {/* relative: é a referência de offsetLeft das pastilhas; p-1.5 deixa espaço para o anel de foco */}
+            <ul
+                ref={listRef}
+                className={clsx(
+                    "relative flex gap-2",
+                    "-mx-1.5 p-1.5",
+                    "overflow-x-auto",
+                    "[scrollbar-width:none]",
+                )}>
                 {categories.map(({ id, label, count }) => {
                     const current = id === active;
                     return (
@@ -53,14 +70,14 @@ export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) =>
                                 onClick={() => setActive(id)}
                                 aria-current={current ? 'true' : undefined}
                                 className={clsx(
-                                    "flex items-center justify-between gap-3",
-                                    "px-3.5 py-1.5 lg:py-2",
-                                    "rounded-full lg:rounded-lg",
+                                    "flex items-center gap-2",
+                                    "min-h-11 px-4",
+                                    "rounded-full",
                                     "text-sm font-bold whitespace-nowrap",
                                     "transition-colors",
                                     current
                                         ? "bg-primary text-primary-contrast"
-                                        : "bg-surface text-muted ring-1 ring-line hover:text-text lg:bg-transparent lg:ring-0",
+                                        : "bg-surface text-muted ring-1 ring-inset ring-line hover:text-text",
                                 )}>
                                 {label}
                                 <span className={clsx(

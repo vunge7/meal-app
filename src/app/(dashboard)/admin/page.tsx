@@ -16,7 +16,7 @@ export default function PageAdmin() {
             )}>
                 <div>
                     <h1 className="font-display text-5xl text-text">Gestão do menu</h1>
-                    <p className="mt-2 text-muted">Adicione categorias e pratos ao menu.</p>
+                    <p className="mt-2 text-muted">Crie, altere ou elimine categorias e pratos.</p>
                 </div>
 
                 <Suspense fallback={<div className="h-10" />}>

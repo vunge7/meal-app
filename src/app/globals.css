@@ -64,6 +64,11 @@ body {
   border-radius: 4px;
 }
 
+/* Com a ficha de um prato aberta, a página por trás não faz scroll */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

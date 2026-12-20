@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Nunito, Young_Serif } from "next/font/google";
 
 import "./globals.css";
@@ -23,6 +23,11 @@ const youngSerif = Young_Serif({
 export const metadata: Metadata = {
   title: "MUSE Jidow · Menu",
   description: "Menu do MUSE Jidow, cozinha halal no Kilamba, Luanda.",
+};
+
+// Barra do browser no telemóvel com o azul da marca (nos dois temas, como o monograma)
+export const viewport: Viewport = {
+  themeColor: "#0D1430",
 };
 
 export default function RootLayout({
