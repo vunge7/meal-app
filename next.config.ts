@@ -1,6 +1,30 @@
 import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {
+  // Modelo de cache explícito do Next 16: nada é guardado em cache no
+  // servidor sem `'use cache'`. Os dados do menu são públicos e ficam em
+  // cache com o perfil `menu` (ver src/features/meals/server/queries.ts).
+  cacheComponents: true,
+  // Pré-carrega uma "App Shell" reutilizável por rota (recomendado com
+  // Cache Components; passa a ser o comportamento por omissão no Next 17).
+  partialPrefetching: true,
+
+  cacheLife: {
+    // Dados do menu: podem mudar directamente na API, por isso ficam no
+    // máximo 30 s desactualizados (stale-while-revalidate).
+    menu: {
+      stale: 30,
+      revalidate: 30,
+      expire: 60 * 60,
+    },
+  },
+
+  // Permite enviar imagens de pratos (até 5MB) pelas Server Actions do admin
+  experimental: {
+    serverActions: {
+      bodySizeLimit: '6mb',
+    },
+  },
 
    images: {
 

@@ -1,85 +1,45 @@
-'use client';
+import clsx from "clsx";
+import { Suspense } from "react";
 
-import { useCategories } from "@/src/hooks/useCategories";
-import { MealCard } from "../../../features/meals/components/MealCard/MealCard";
+import { MealsMenu } from "@/src/features/meals/components/MealsMenu/MealsMenu";
+import { OpenStatus } from "@/src/features/meals/components/OpenStatus/OpenStatus";
+
+// Enquanto o menu carrega: linhas com a forma dos pratos
+const MenuSkeleton = () => {
+  return (
+    <div
+      aria-label="A carregar o menu"
+      className="mt-11 max-w-3xl animate-pulse motion-reduce:animate-none"
+    >
+      <div className="h-8 w-48 rounded bg-surface" />
+      {[0, 1, 2, 3].map((row) => (
+        <div key={row} className="py-5 border-b border-line/70">
+          <div className="flex items-center gap-3">
+            <div className="h-5 w-56 rounded bg-surface" />
+            <div className="flex-1" />
+            <div className="h-5 w-20 rounded bg-surface" />
+          </div>
+          <div className="mt-3 h-4 w-80 max-w-full rounded bg-surface/70" />
+        </div>
+      ))}
+    </div>
+  );
+};
 
 export default function PageMeals() {
-  const { categories, loading, error } = useCategories();
-
-  // Tratamento de carregamento
-  if (loading) {
-    return (
-      <div className="w-full text-center py-12 text-white/80 animate-pulse font-medium">
-        A carregar o menu...
-      </div>
-    );
-  }
-
-  // Tratamento de erro
-  if (error) {
-    return (
-      <div className="w-full text-center py-12 text-red-200 font-medium">
-        Erro ao carregar os pratos. Por favor, tente novamente.
-      </div>
-    );
-  }
-
-  // Cálculo do total de itens disponíveis
-  const totalMeals = categories.reduce((acc, cat) => acc + cat.meals.length, 0);
-
   return (
-    <div className="w-full space-y-8 max-w-4xl mx-auto  my-40 pb-10">
-      {/* Cabeçalho Principal da Página */}
-      <div className="flex flex-col gap-1 px-1">
-        <p className="text-xs font-extrabold uppercase tracking-[0.25em] text-primary">
-          Menu
-        </p>
-        <h1 className="text-4xl font-black text-white tracking-tight">
-          Pratos
-        </h1>
-        <p className="text-sm font-medium text-white/80">
-          {totalMeals} {totalMeals === 1 ? "item disponível" : "itens disponíveis"} hoje
-        </p>
+    <div className={clsx(
+      "w-full",
+      "pt-10 pb-20 sm:pt-14",
+    )}>
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <h1 className="font-display text-5xl text-text sm:text-6xl">Menu</h1>
+        <OpenStatus />
       </div>
 
-      {/* Lista de Categorias */}
-      {categories.map((category) => (
-        <section
-          key={category.description}
-          className="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-5 md:p-7 shadow-lg transition-all"
-        >
-          {/* Topo da Categoria */}
-          <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/10 pb-4">
-            <div>
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.25em] text-primary">
-                Categoria
-              </p>
-              <h2 className="text-2xl font-bold text-white">
-                {category.description}
-              </h2>
-            </div>
-
-            {/* Badge de quantidade com contraste correto */}
-            <span className="rounded-full bg-primary px-3 py-1 text-xs font-black text-primary-contrast shadow-sm">
-              {category.meals.length} {category.meals.length === 1 ? "item" : "itens"}
-            </span>
-          </div>
-
-          {/* Container dos Cards */}
-          <div className="flex flex-col gap-4">
-            {category.meals.map((meal) => (
-              <MealCard
-                key={meal.title}
-                title={meal.title}
-                tag={meal.tag}
-                badge={meal.badge}
-                description={meal.description}
-                price={meal.price}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+      <Suspense fallback={<MenuSkeleton />}>
+        <MealsMenu />
+      </Suspense>
     </div>
   );
 }

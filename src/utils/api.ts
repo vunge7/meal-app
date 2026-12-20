@@ -1,5 +1,7 @@
 // src/utils/api.ts
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.89:9095/meal/api/v1';
+import 'server-only';
+
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.1.89:9095/meal/api/v1';
 
 export async function fetchClient<T>(
   endpoint: string,
@@ -11,8 +13,11 @@ export async function fetchClient<T>(
 
   const config: RequestInit = {
     ...options,
+    // A cache é feita só com 'use cache' (queries.ts); a cache HTTP nunca se sobrepõe a ela
+    cache: 'no-store',
     headers: {
-      'Content-Type': 'application/json',
+      // Com FormData (upload de ficheiros) o fetch define o Content-Type multipart sozinho
+      ...(options?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...options?.headers,
     },
   };
@@ -24,7 +29,7 @@ export async function fetchClient<T>(
       // Tenta extrair mensagem de erro amigável retornado pelo Spring
       const errorData = await response.json().catch(() => null);
       throw new Error(
-        errorData?.message || `Erro ${response.status}: ${response.statusText}`
+        errorData?.message || errorData?.errorDescription || `Erro ${response.status}: ${response.statusText}`
       );
     }
 
