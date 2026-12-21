@@ -1,21 +1,84 @@
 @import "tailwindcss";
 
-@theme {
-  /* Cores extraídas da imagem enviada */
-  --color-background: #161b2e;         
-  --color-primary: #FFB103;            
-  --color-text: #000000;               
+/* Tema escolhido em <html data-theme="dark|light"> (ver src/utils/theme.ts) */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
-  /* Suporte e contraste */
-  --color-paper: #FFFFFF;               /* Branco para os cards */
-  --color-primary-contrast: #000000;    /* Cor do texto em cima do amarelo */
+/* Escuro (por omissão): cores do logo — anel dourado, monograma branco, azul-marinho */
+:root {
+  color-scheme: dark;
+  --background: #0D1430;        /* Fundo (noite) */
+  --surface: #151E44;           /* Painéis e campos */
+  --line: #2A3566;              /* Divisões e contornos */
+  --primary: #F2B01E;           /* Dourado do anel: preenchimentos (botões, índice activo) */
+  --primary-ink: #F2B01E;       /* Dourado como texto (preços, destaques, hovers) */
+  --primary-contrast: #0D1430;  /* Texto em cima do dourado */
+  --text: #F1ECE2;              /* Marfim */
+  --muted: #A3AACB;             /* Texto secundário */
+  --success: #6EE7B7;
+  --danger: #FCA5A5;
+}
+
+/* Claro: porcelana fria com o azul-marinho do logo como texto.
+   O dourado não tem contraste para texto em fundo claro: primary-ink escurece-o (5.4:1). */
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #F4F5F9;
+  --surface: #FFFFFF;
+  --line: #D8DCE8;
+  --primary: #F2B01E;
+  --primary-ink: #8A5A00;
+  --primary-contrast: #0D1430;
+  --text: #0D1430;
+  --muted: #4E5677;
+  --success: #1E7A4C;
+  --danger: #B42318;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-contrast: var(--primary-contrast);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  /* Azul-marinho fixo da marca (fundo do monograma, igual nos dois temas) */
+  --color-brand: #0D1430;
+
+  /* Fontes definidas em layout.tsx (next/font) */
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-young-serif), ui-serif, Georgia, serif;
 }
 
 html,
 body {
-  @apply bg-background text-text min-h-screen antialiased;
+  @apply bg-background text-text min-h-screen antialiased font-sans;
 }
 
-a {
-  @apply hover:underline;
+/* Em base: as classes rounded-* (botões e campos redondos) ganham ao border-radius */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* Com a ficha de um prato aberta, a página por trás não faz scroll */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Com a barra do pedido (OrderBar) à vista, o fim da página não fica tapado por ela */
+body:has([data-order-bar]) {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
