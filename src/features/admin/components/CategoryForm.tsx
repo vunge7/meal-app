@@ -7,52 +7,51 @@ import { FormField, FormMessage, inputClassName, secondaryButtonClassName, Submi
 
 const initialState: FormState = { status: 'idle', message: '' };
 
-type EditedCategory = {
-    category: Category;
+type CategoryFormProps = {
+    // Categoria a alterar; sem ela, o formulário cria uma nova
+    edited?: Category;
+    // Depois de guardar, com a mensagem a mostrar
     onSaved: (result: FormState) => void;
     onCancel: () => void;
 };
 
-// Com `edited` altera essa categoria; sem ele, cria uma nova
-export const CategoryForm = ({ edited }: { edited?: EditedCategory }) => {
-    // O formulário de criar e o de alterar podem estar na mesma página
+export const CategoryForm = ({ edited, onSaved, onCancel }: CategoryFormProps) => {
     const id = useId();
     const [state, formAction] = useActionState(
         async (previous: FormState, formData: FormData) => {
-            if (!edited) return createCategory(previous, formData);
-
-            const result = await updateCategory(edited.category.id, previous, formData);
-            if (result.status === 'success') edited.onSaved(result);
+            const result = edited
+                ? await updateCategory(edited.id, previous, formData)
+                : await createCategory(previous, formData);
+            if (result.status === 'success') onSaved(result);
             return result;
         },
         initialState,
     );
 
     return (
-        <form action={formAction} className="flex flex-col gap-4">
-            <FormField label="Nome da categoria" htmlFor={id}>
+        <form action={formAction} className="flex flex-col gap-5">
+            <FormField
+                label="Nome da categoria"
+                htmlFor={id}
+                hint={edited ? undefined : "As categorias organizam o menu, por exemplo Grelhados ou Bebidas."}>
                 <input
                     id={id}
                     name="description"
                     required
                     maxLength={100}
                     placeholder="Ex.: Sobremesas"
-                    defaultValue={state.fields?.description ?? edited?.category.description}
+                    defaultValue={state.fields?.description ?? edited?.description}
                     className={inputClassName}
                 />
             </FormField>
 
             <div className="flex flex-wrap items-center gap-4">
-                {edited ? (
-                    <>
-                        <SubmitButton label="Guardar alterações" pendingLabel="A guardar..." />
-                        <button type="button" onClick={edited.onCancel} className={secondaryButtonClassName}>
-                            Cancelar
-                        </button>
-                    </>
-                ) : (
-                    <SubmitButton label="Criar categoria" pendingLabel="A criar..." />
-                )}
+                {edited
+                    ? <SubmitButton label="Guardar alterações" pendingLabel="A guardar..." />
+                    : <SubmitButton label="Criar categoria" pendingLabel="A criar..." />}
+                <button type="button" onClick={onCancel} className={secondaryButtonClassName}>
+                    Cancelar
+                </button>
                 <FormMessage state={state} />
             </div>
         </form>

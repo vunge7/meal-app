@@ -1,10 +1,12 @@
 import clsx from "clsx";
 
 import { getCategories } from "@/src/features/meals/server/queries";
+import { OrderBar } from "@/src/features/order/OrderBar";
 import { Category } from "@/src/types/Category";
 import { categoryAnchor } from "../../anchors";
 import { CategoryIndex } from "../CategoryIndex/CategoryIndex";
 import { MealItem } from "../MealItem/MealItem";
+import { MenuSearchField, MenuSearchProvider, SearchableSection, SearchEmpty } from "../MenuSearch/MenuSearch";
 
 // Server Component: os dados vêm de getCategories (com cache) e o HTML é gerado no servidor
 export async function MealsMenu() {
@@ -25,22 +27,29 @@ export function MenuList({ categories: all }: { categories: Category[] }) {
     );
   }
 
+  const titles = (category: Category) => category.meals.map((meal) => meal.title);
+
   return (
-    <>
+    <MenuSearchProvider>
+      <MenuSearchField />
+
       <CategoryIndex
         categories={categories.map((category) => ({
           id: category.id,
           label: category.description,
-          count: category.meals.length,
+          titles: titles(category),
         }))}
       />
+
+      <SearchEmpty titles={categories.flatMap(titles)} />
 
       <div className="mt-8 flex flex-col gap-12">
         {categories.map((category) => {
           const anchor = categoryAnchor(category.id);
           return (
-            <section
+            <SearchableSection
               key={category.id}
+              titles={titles(category)}
               id={anchor}
               aria-labelledby={`${anchor}-titulo`}
               className="scroll-mt-20"
@@ -60,10 +69,17 @@ export function MenuList({ categories: all }: { categories: Category[] }) {
                   <MealItem key={meal.id} meal={meal} />
                 ))}
               </ul>
-            </section>
+            </SearchableSection>
           );
         })}
       </div>
-    </>
+
+      {/* Para o pedido só passa o nome e o preço de cada prato */}
+      <OrderBar
+        meals={categories.flatMap((category) =>
+          category.meals.map(({ id, title, price }) => ({ id, title, price })),
+        )}
+      />
+    </MenuSearchProvider>
   );
 }

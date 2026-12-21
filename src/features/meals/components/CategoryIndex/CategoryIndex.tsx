@@ -3,16 +3,28 @@
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";
 import { ANCHOR_PREFIX, categoryAnchor } from "../../anchors";
+import { matchesSearch } from "../../search";
+import { useMenuSearch } from "../MenuSearch/MenuSearch";
 
 type CategoryLink = {
     id: string;
     label: string;
-    count: number;
+    // Nomes dos pratos, para contar os que correspondem à pesquisa
+    titles: string[];
 };
 
-// Barra das categorias (a única zona fixa do menu): destaca a secção que está a ser lida
+// Barra das categorias (a única zona fixa do menu): destaca a secção que está a ser lida.
+// Com uma pesquisa, mostra só as categorias com pratos encontrados
 export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) => {
+    const { query } = useMenuSearch();
     const [active, setActive] = useState(categories[0]?.id);
+    const links = categories
+        .map(({ id, label, titles }) => ({
+            id,
+            label,
+            count: titles.filter((title) => matchesSearch(title, query)).length,
+        }))
+        .filter(({ count }) => count > 0);
     const listRef = useRef<HTMLUListElement>(null);
 
     useEffect(() => {
@@ -42,12 +54,15 @@ export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) =>
         });
     }, [active]);
 
+    // A pesquisa não encontrou nada: o SearchEmpty explica
+    if (links.length === 0) return null;
+
     return (
         <nav
             aria-label="Categorias do menu"
             className={clsx(
                 "sticky top-0 z-30",
-                "mt-6 -mx-4 px-4 py-1 sm:-mx-6 sm:px-6",
+                "mt-3 -mx-4 px-4 py-1 sm:-mx-6 sm:px-6",
                 "border-b border-line",
                 "bg-background/95",
                 "backdrop-blur-md",
@@ -61,7 +76,7 @@ export const CategoryIndex = ({ categories }: { categories: CategoryLink[] }) =>
                     "overflow-x-auto",
                     "[scrollbar-width:none]",
                 )}>
-                {categories.map(({ id, label, count }) => {
+                {links.map(({ id, label, count }) => {
                     const current = id === active;
                     return (
                         <li key={id} className="shrink-0">

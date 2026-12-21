@@ -4,8 +4,9 @@ import clsx from "clsx";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { MdError, MdOutlineAddAPhoto } from "react-icons/md";
 
-import { imageContentType, MAX_IMAGE_SIZE } from "@/src/features/meals/images";
+import { imageContentType, MAX_IMAGE_SIZE, MAX_SOURCE_IMAGE_SIZE } from "@/src/features/meals/images";
 import { MealPlate } from "@/src/features/meals/components/MealPlate/MealPlate";
+import { compressImage } from "../compressImage";
 import { secondaryButtonClassName } from "./FormControls";
 
 type PickedPhoto = { url: string; name: string; size: number };
@@ -18,12 +19,14 @@ type MealPhotoFieldProps = {
     defaultRemoved?: boolean;
 };
 
-// As mesmas regras da Server Action, para avisar antes de enviar
-const fileProblem = (file: File) => {
+// O formato segue as regras da Server Action; o tamanho só conta depois de a fotografia ser reduzida
+const sourceProblem = (file: File) => {
     if (!imageContentType(file.name)) return 'A imagem tem de ser JPG, PNG ou WebP.';
-    if (file.size > MAX_IMAGE_SIZE) return 'A imagem não pode ter mais de 5MB.';
+    if (file.size > MAX_SOURCE_IMAGE_SIZE) return 'A imagem não pode ter mais de 20MB.';
     return null;
 };
+
+const PREPARING = 'A fotografia ainda está a ser preparada.';
 
 const formatFileSize = (bytes: number) =>
     bytes < 1024 * 1024
@@ -37,6 +40,9 @@ export const MealPhotoField = ({ id, currentPhoto, defaultRemoved = false }: Mea
     const [removed, setRemoved] = useState(defaultRemoved);
     const [error, setError] = useState<string | null>(null);
     const [dragging, setDragging] = useState(false);
+    const [preparing, setPreparing] = useState(false);
+    // Conta as escolhas: a redução de uma fotografia já trocada por outra é ignorada
+    const choiceRef = useRef(0);
 
     // Liberta o URL temporário quando a fotografia escolhida muda ou o campo desaparece
     useEffect(() => {
@@ -46,6 +52,9 @@ export const MealPhotoField = ({ id, currentPhoto, defaultRemoved = false }: Mea
 
     // O React limpa o formulário depois de cada envio: a pré-visualização acompanha o input
     const onReset = useEffectEvent(() => {
+        choiceRef.current++;
+        inputRef.current?.setCustomValidity('');
+        setPreparing(false);
         setPicked(null);
         setError(null);
         setRemoved(defaultRemoved);
@@ -58,27 +67,60 @@ export const MealPhotoField = ({ id, currentPhoto, defaultRemoved = false }: Mea
         return () => form.removeEventListener('reset', onReset);
     }, []);
 
-    const choose = (file: File | undefined) => {
+    // Põe no input o ficheiro que vai no formulário (ou nenhum)
+    const setInputFile = (file: File | null) => {
+        const input = inputRef.current;
+        if (!input) return;
+        const transfer = new DataTransfer();
+        if (file) transfer.items.add(file);
+        input.files = transfer.files;
+        input.setCustomValidity('');
+    };
+
+    const reject = (problem: string) => {
+        setInputFile(null);
+        setPicked(null);
+        setError(problem);
+    };
+
+    const choose = async (file: File | undefined) => {
+        const choice = ++choiceRef.current;
+        setPreparing(false);
         if (!file) {
+            setInputFile(null);
             setPicked(null);
             return;
         }
 
-        const problem = fileProblem(file);
+        const problem = sourceProblem(file);
         if (problem) {
-            if (inputRef.current) inputRef.current.value = '';
-            setPicked(null);
-            setError(problem);
+            reject(problem);
             return;
         }
 
         setError(null);
+        setPreparing(true);
+        // Enquanto reduz, o formulário não envia o original (pesado) que está no input
+        inputRef.current?.setCustomValidity(PREPARING);
+        // Sem suporte no browser, segue o original, se couber no limite
+        const photo = await compressImage(file).catch(() => file);
+        if (choice !== choiceRef.current) return;
+
+        setPreparing(false);
+        if (photo.size > MAX_IMAGE_SIZE) {
+            reject('A imagem não pode ter mais de 5MB.');
+            return;
+        }
+
+        setInputFile(photo);
         setRemoved(false);
-        setPicked({ url: URL.createObjectURL(file), name: file.name, size: file.size });
+        setPicked({ url: URL.createObjectURL(photo), name: file.name, size: photo.size });
     };
 
     const discard = () => {
-        if (inputRef.current) inputRef.current.value = '';
+        choiceRef.current++;
+        setPreparing(false);
+        setInputFile(null);
         setPicked(null);
         setError(null);
     };
@@ -89,13 +131,9 @@ export const MealPhotoField = ({ id, currentPhoto, defaultRemoved = false }: Mea
         event.preventDefault();
         setDragging(false);
 
-        const file = event.dataTransfer.files[0];
-        if (!file || !inputRef.current) return;
         // Só um ficheiro vai no formulário, como na escolha normal
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        inputRef.current.files = transfer.files;
-        choose(file);
+        const file = event.dataTransfer.files[0];
+        if (file) choose(file);
     };
 
     const photo = picked?.url ?? (removed ? null : currentPhoto);
@@ -146,11 +184,13 @@ export const MealPhotoField = ({ id, currentPhoto, defaultRemoved = false }: Mea
 
             <div className="flex min-w-0 flex-1 basis-56 flex-col gap-3">
                 <div aria-live="polite" className="text-sm">
-                    {picked ? (
+                    {preparing ? (
+                        <p className="text-muted">A preparar a fotografia...</p>
+                    ) : picked ? (
                         <>
                             <p className="truncate font-bold text-text">{picked.name}</p>
                             <p className="text-muted">
-                                {formatFileSize(picked.size)}, ainda por guardar
+                                {formatFileSize(picked.size)} depois de reduzida, ainda por guardar
                             </p>
                         </>
                     ) : photo ? (

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from "next/link";
 import { useActionState, useId } from "react";
 import { Category } from "@/src/types/Category";
 import { Meal } from "@/src/types/Meal";
@@ -10,28 +11,25 @@ import { MealPhotoField } from "./MealPhotoField";
 
 const initialState: FormState = { status: 'idle', message: '' };
 
-type EditedMeal = {
-    meal: Meal;
-    categoryId: string;
+type MealFormProps = {
+    categories: Category[];
+    // Prato a alterar; sem ele, o formulário cria um prato novo
+    edited?: { meal: Meal; categoryId: string };
+    // Categoria já escolhida num prato novo (a que está filtrada na tabela)
+    defaultCategoryId?: string;
+    // Depois de guardar, com a mensagem a mostrar
     onSaved: (result: FormState) => void;
     onCancel: () => void;
 };
 
-type MealFormProps = {
-    categories: Category[];
-    // Prato a alterar; sem ele, o formulário cria um prato novo
-    edited?: EditedMeal;
-};
-
-export const MealForm = ({ categories, edited }: MealFormProps) => {
-    // O formulário de criar e o de alterar podem estar na mesma página
+export const MealForm = ({ categories, edited, defaultCategoryId, onSaved, onCancel }: MealFormProps) => {
     const id = useId();
     const [state, formAction] = useActionState(
         async (previous: FormState, formData: FormData) => {
-            if (!edited) return createMeal(previous, formData);
-
-            const result = await updateMeal(edited.meal.id, previous, formData);
-            if (result.status === 'success') edited.onSaved(result);
+            const result = edited
+                ? await updateMeal(edited.meal.id, previous, formData)
+                : await createMeal(previous, formData);
+            if (result.status === 'success') onSaved(result);
             return result;
         },
         initialState,
@@ -45,12 +43,12 @@ export const MealForm = ({ categories, edited }: MealFormProps) => {
         categoryId: edited.categoryId,
         badge: edited.meal.badge ?? '',
         details: edited.meal.details ?? '',
-    } : {});
+    } : { categoryId: defaultCategoryId });
 
     if (categories.length === 0) {
         return (
             <p className="text-sm text-muted">
-                Crie primeiro uma categoria para poder adicionar pratos.
+                Crie primeiro uma <Link href="/admin/categorias" className="font-bold text-primary-ink underline">categoria</Link> para poder adicionar pratos.
             </p>
         );
     }
@@ -137,7 +135,7 @@ export const MealForm = ({ categories, edited }: MealFormProps) => {
                 />
             </FormField>
 
-            <FormField label="Fotografia" htmlFor={`${id}-image`} optional hint="JPG, PNG ou WebP, até 5 MB.">
+            <FormField label="Fotografia" htmlFor={`${id}-image`} optional hint="JPG, PNG ou WebP. É reduzida antes de ser enviada.">
                 <MealPhotoField
                     id={`${id}-image`}
                     currentPhoto={mealImageUrl(edited?.meal.imageName ?? null)}
@@ -146,16 +144,12 @@ export const MealForm = ({ categories, edited }: MealFormProps) => {
             </FormField>
 
             <div className="flex flex-wrap items-center gap-4">
-                {edited ? (
-                    <>
-                        <SubmitButton label="Guardar alterações" pendingLabel="A guardar..." />
-                        <button type="button" onClick={edited.onCancel} className={secondaryButtonClassName}>
-                            Cancelar
-                        </button>
-                    </>
-                ) : (
-                    <SubmitButton label="Criar prato" pendingLabel="A criar..." />
-                )}
+                {edited
+                    ? <SubmitButton label="Guardar alterações" pendingLabel="A guardar..." />
+                    : <SubmitButton label="Criar prato" pendingLabel="A criar..." />}
+                <button type="button" onClick={onCancel} className={secondaryButtonClassName}>
+                    Cancelar
+                </button>
                 <FormMessage state={state} />
             </div>
         </form>

@@ -58,15 +58,23 @@ body {
   @apply bg-background text-text min-h-screen antialiased font-sans;
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary-ink);
-  outline-offset: 3px;
-  border-radius: 4px;
+/* Em base: as classes rounded-* (botões e campos redondos) ganham ao border-radius */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 /* Com a ficha de um prato aberta, a página por trás não faz scroll */
 html:has(dialog[open]) {
   overflow: hidden;
+}
+
+/* Com a barra do pedido (OrderBar) à vista, o fim da página não fica tapado por ela */
+body:has([data-order-bar]) {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: no-preference) {

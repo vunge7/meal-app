@@ -1,12 +1,14 @@
 import clsx from "clsx";
 import { MdChevronRight, MdStar } from "react-icons/md";
 
+import { AddToOrder } from "@/src/features/order/AddToOrder";
 import { Meal } from "@/src/types/Meal";
 import { formatAmount } from "@/src/utils/format";
 import { mealImageUrl } from "../../images";
 import { MealPhoto } from "../MealPhoto/MealPhoto";
 import { MealPlate } from "../MealPlate/MealPlate";
 import { MealSheet } from "../MealSheet/MealSheet";
+import { SearchableMeal } from "../MenuSearch/MenuSearch";
 
 const MealTags = ({ badge, tag, className }: Pick<Meal, 'badge' | 'tag'> & { className?: string }) => {
     if (!badge && !tag) return null;
@@ -56,9 +58,10 @@ const PhotoRow = ({ meal, photo }: { meal: Meal; photo: string }) => {
                     </p>
                 )}
                 <MealTags badge={badge} tag={tag} className="mt-1.5" />
-                <p className="mt-2.5">
+                <div className="mt-2.5 flex items-center justify-between gap-3">
                     <Price price={price} className="text-[1.75rem] leading-none" />
-                </p>
+                    <AddToOrder mealId={meal.id} title={title} />
+                </div>
             </div>
         </div>
     );
@@ -69,32 +72,35 @@ const TextRow = ({ meal }: { meal: Meal }) => {
     const { title, description, price, badge, tag, details } = meal;
 
     return (
-        <>
-            <div className="flex items-baseline gap-3">
-                <h3 className="min-w-0 font-display text-xl leading-snug text-text">{title}</h3>
-                <span
-                    aria-hidden
-                    className={clsx(
-                        "min-w-6 flex-1",
-                        "border-b-2 border-dotted border-primary-ink/45",
-                    )}
-                />
-                <Price price={price} className="text-xl" />
+        <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1">
+                <div className="flex items-baseline gap-3">
+                    <h3 className="min-w-0 font-display text-xl leading-snug text-text">{title}</h3>
+                    <span
+                        aria-hidden
+                        className={clsx(
+                            "min-w-6 flex-1",
+                            "border-b-2 border-dotted border-primary-ink/45",
+                        )}
+                    />
+                    <Price price={price} className="text-xl" />
+                </div>
+                {description && (
+                    <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-normal text-muted">
+                        {description}
+                    </p>
+                )}
+                <MealTags badge={badge} tag={tag} className="mt-2" />
+                {/* Só indica que a linha abre a ficha; o botão está no MealSheet */}
+                {details && (
+                    <p aria-hidden className="mt-2 inline-flex items-center gap-0.5 text-sm font-bold text-text/80">
+                        Ingredientes e detalhes
+                        <MdChevronRight size={18} />
+                    </p>
+                )}
             </div>
-            {description && (
-                <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] leading-normal text-muted">
-                    {description}
-                </p>
-            )}
-            <MealTags badge={badge} tag={tag} className="mt-2" />
-            {/* Só indica que a linha abre a ficha; o botão está no MealSheet */}
-            {details && (
-                <p aria-hidden className="mt-2 inline-flex items-center gap-0.5 text-sm font-bold text-text/80">
-                    Ingredientes e detalhes
-                    <MdChevronRight size={18} />
-                </p>
-            )}
-        </>
+            <AddToOrder mealId={meal.id} title={title} />
+        </div>
     );
 };
 
@@ -131,6 +137,8 @@ const MealDetails = ({ meal, photo }: { meal: Meal; photo: string | null }) => {
                     <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-muted">{details}</p>
                 </>
             )}
+
+            <AddToOrder mealId={meal.id} title={title} full className="mt-7" />
         </div>
     );
 };
@@ -139,7 +147,7 @@ export const MealItem = ({ meal }: { meal: Meal }) => {
     const photo = mealImageUrl(meal.imageName);
 
     return (
-        <li className="relative py-5 border-b border-line/70">
+        <SearchableMeal title={meal.title} className="relative py-5 border-b border-line/70">
             {photo ? <PhotoRow meal={meal} photo={photo} /> : <TextRow meal={meal} />}
 
             {(photo || meal.details) && (
@@ -147,6 +155,6 @@ export const MealItem = ({ meal }: { meal: Meal }) => {
                     <MealDetails meal={meal} photo={photo} />
                 </MealSheet>
             )}
-        </li>
+        </SearchableMeal>
     );
 };

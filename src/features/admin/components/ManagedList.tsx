@@ -2,112 +2,103 @@
 
 import clsx from "clsx";
 import { useState } from "react";
+import { MdDeleteOutline, MdEdit } from "react-icons/md";
 
 import { FormState } from "@/src/features/meals/server/actions";
 import { FormMessage, secondaryButtonClassName, SubmitButton } from "./FormControls";
 
-type RowMode = 'edit' | 'delete';
+type DialogMode = 'create' | 'edit' | 'delete';
 
 const idle: FormState = { status: 'idle', message: '' };
 
-/** Estado de uma lista em que se altera ou elimina um item de cada vez. */
-export function useManagedList() {
-    const [open, setOpen] = useState<{ id: string; mode: RowMode } | null>(null);
-    // Fica na lista e não na linha, que desaparece quando o item é eliminado
+/** Estado de uma tabela em que se cria, altera ou elimina um item de cada vez, num diálogo. */
+export function useManagedList<T>() {
+    // O item fica guardado depois de fechar: o diálogo ainda o mostra durante a animação de saída
+    const [dialog, setDialog] = useState<{ mode: DialogMode; item: T | null; key: number } | null>(null);
+    const [open, setOpen] = useState(false);
+    // Fica na tabela e não no diálogo, que fecha quando a ação termina
     const [result, setResult] = useState<FormState>(idle);
 
     return {
+        dialog,
+        open,
         result,
-        close: () => setOpen(null),
+        show: (mode: DialogMode, item: T | null = null) => {
+            setResult(idle);
+            // key nova em cada abertura: o formulário começa sem o erro da vez anterior
+            setDialog((previous) => ({ mode, item, key: (previous?.key ?? 0) + 1 }));
+            setOpen(true);
+        },
+        close: () => setOpen(false),
         finish: (newResult: FormState) => {
             setResult(newResult);
-            setOpen(null);
-        },
-        // Propriedades de abrir e fechar para a linha de um item
-        row: (id: string) => {
-            const mode = open?.id === id ? open.mode : null;
-            return {
-                mode,
-                onClose: () => setOpen(null),
-                onToggle: (newMode: RowMode) => {
-                    setResult(idle);
-                    setOpen(mode === newMode ? null : { id, mode: newMode });
-                },
-            };
+            setOpen(false);
         },
     };
 }
 
-type ManagedRowProps = {
-    title: string;
-    subtitle: string;
+const rowButtonClassName = clsx(
+    "inline-flex items-center justify-center gap-1.5",
+    "min-h-10 min-w-10 px-2.5 md:px-4",
+    "rounded-full border border-line",
+    "text-sm font-bold text-text",
+    "transition-colors",
+);
+
+type RowActionsProps = {
     // Nome lido pelos leitores de ecrã nos botões, ex.: "Alterar Frango"
     accessibleName: string;
-    mode: RowMode | null;
-    onToggle: (mode: RowMode) => void;
-    onClose: () => void;
-    editForm: React.ReactNode;
-    deleteQuestion: string;
-    deleteLabel: string;
-    onDelete: () => Promise<void>;
+    onEdit: () => void;
+    onDelete: () => void;
 };
 
-// Uma linha com os botões Alterar e Eliminar; o formulário e a confirmação abrem por baixo
-export const ManagedRow = ({
-    title,
-    subtitle,
-    accessibleName,
-    mode,
-    onToggle,
-    onClose,
-    editForm,
-    deleteQuestion,
-    deleteLabel,
-    onDelete,
-}: ManagedRowProps) => {
+// No telemóvel ficam só os ícones; o nome continua nos aria-label
+export const RowActions = ({ accessibleName, onEdit, onDelete }: RowActionsProps) => {
     return (
-        <li className="py-4 border-b border-line last:border-b-0">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="font-bold text-text">{title}</p>
-                    <p className="text-sm tabular-nums text-muted">{subtitle}</p>
-                </div>
-                <div className="flex gap-2">
-                    <button
-                        type="button"
-                        aria-expanded={mode === 'edit'}
-                        aria-label={`Alterar ${accessibleName}`}
-                        onClick={() => onToggle('edit')}
-                        className={secondaryButtonClassName}>
-                        Alterar
-                    </button>
-                    <button
-                        type="button"
-                        aria-expanded={mode === 'delete'}
-                        aria-label={`Eliminar ${accessibleName}`}
-                        onClick={() => onToggle('delete')}
-                        className={secondaryButtonClassName}>
-                        Eliminar
-                    </button>
-                </div>
-            </div>
-
-            {mode === 'edit' && <div className="mt-4">{editForm}</div>}
-
-            {mode === 'delete' && (
-                <form action={onDelete} className="mt-4 flex flex-wrap items-center gap-3">
-                    <p className="w-full text-sm text-text">{deleteQuestion}</p>
-                    <SubmitButton danger label={deleteLabel} pendingLabel="A eliminar..." />
-                    <button type="button" onClick={onClose} className={secondaryButtonClassName}>
-                        Cancelar
-                    </button>
-                </form>
-            )}
-        </li>
+        <div className="flex justify-end gap-2">
+            <button
+                type="button"
+                aria-label={`Alterar ${accessibleName}`}
+                onClick={onEdit}
+                className={clsx(rowButtonClassName, "hover:border-primary-ink hover:text-primary-ink")}>
+                <MdEdit aria-hidden size={18} />
+                <span aria-hidden className="hidden md:inline">Alterar</span>
+            </button>
+            <button
+                type="button"
+                aria-label={`Eliminar ${accessibleName}`}
+                onClick={onDelete}
+                className={clsx(rowButtonClassName, "hover:border-danger hover:text-danger")}>
+                <MdDeleteOutline aria-hidden size={18} />
+                <span aria-hidden className="hidden md:inline">Eliminar</span>
+            </button>
+        </div>
     );
 };
 
-// Presa ao fundo do ecrã: a lista pode ser longa e o resultado tem de se ver
+type DeleteConfirmProps = {
+    question: string;
+    label: string;
+    onDelete: () => Promise<void>;
+    onCancel: () => void;
+};
+
+// Conteúdo do diálogo de eliminar
+export const DeleteConfirm = ({ question, label, onDelete, onCancel }: DeleteConfirmProps) => {
+    return (
+        <form action={onDelete} className="flex flex-col gap-5">
+            <p className="text-text">{question}</p>
+            <div className="flex flex-wrap gap-3">
+                <SubmitButton danger label={label} pendingLabel="A eliminar..." />
+                <button type="button" onClick={onCancel} className={secondaryButtonClassName}>
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    );
+};
+
+// Presa ao fundo do ecrã: a tabela pode ser longa e o resultado tem de se ver
 export const ManagedListResult = ({ result }: { result: FormState }) => {
     if (result.status === 'idle') return null;
 

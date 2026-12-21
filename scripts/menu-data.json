@@ -1,0 +1,80 @@
+[
+  {
+    "category": "Pequeno almoço",
+    "items": [
+      { "title": "Doce de banana", "description": "Doce de banana", "price": 1000 },
+      { "title": "Doce de batata", "description": "Doce de batata", "price": 1000 },
+      { "title": "Chandula de carne", "description": "Chandula de carne", "price": 1500 },
+      { "title": "Galão", "description": "Galão", "price": 1400 },
+      { "title": "Galão take away", "description": "Galão take away", "price": 1600 },
+      { "title": "Café", "description": "Café", "price": 400 },
+      { "title": "Café take away", "description": "Café take away", "price": 500 },
+      { "title": "Chá", "description": "Chá", "price": 500 },
+      { "title": "Chá com leite", "description": "Chá com leite", "price": 1400 },
+      { "title": "Gengibre com mel e limão", "description": "Bebida quente", "price": 1500 },
+      { "title": "Arroz", "description": "Com batata e feijão", "price": 2200 },
+      { "title": "Massa", "description": "Com batata e feijão", "price": 2200 },
+      { "title": "Tigela take away", "description": "Tigela take away", "price": 300 },
+      { "title": "Pacote de maionese", "description": "Pacote de maionese", "price": 100 },
+      { "title": "Pacote de ketchup", "description": "Pacote de ketchup", "price": 100 },
+      { "title": "Dose de feijão", "description": "Dose de feijão", "price": 500 },
+      { "title": "Dose de salada", "description": "Dose de salada", "price": 500 },
+      { "title": "Perna de frango frito", "description": "Perna de frango frito", "price": 1500 },
+      { "title": "Peixe frito", "description": "Peixe frito", "price": 1500 }
+    ]
+  },
+  {
+    "category": "Almoço e jantar",
+    "items": [
+      { "title": "Arroz com frango e salada", "description": "Com batata", "price": 4000 },
+      { "title": "Arroz com frango e feijão", "description": "Com batata", "price": 4000 },
+      { "title": "Arroz com carne de cabrito", "description": "Batata e salada", "price": 4500 },
+      { "title": "Arroz com carne de vaca e salada", "description": "Com batata", "price": 4500 },
+      { "title": "Arroz com carne de vaca e feijão", "description": "Com batata", "price": 4500 },
+      { "title": "Arroz com peixe", "description": "Batata e salada", "price": 3800 },
+      { "title": "Arroz com caldeirada de carne de vaca", "description": "Arroz com caldeirada de carne de vaca", "price": 4500 },
+      { "title": "Massa com carne de cabrito", "description": "Batata e salada", "price": 4500 },
+      { "title": "Massa com carne de vaca e feijão", "description": "Com batata", "price": 4500 },
+      { "title": "Massa com carne de vaca e salada", "description": "Com batata", "price": 4500 },
+      { "title": "Massa com peixe e salada", "description": "Com batata", "price": 3800 },
+      { "title": "Massa com peixe e feijão", "description": "Com batata", "price": 3800 },
+      { "title": "Massa com frango e feijão", "description": "Com batata", "price": 4000 },
+      { "title": "Massa com frango e salada", "description": "Com batata", "price": 4000 },
+      { "title": "Massa com caldeirada de carne de vaca", "description": "Massa com caldeirada de carne de vaca", "price": 4500 },
+      { "title": "Batata e banana frita com carne de cabrito", "description": "Ovo e salada", "price": 4500 },
+      { "title": "Batata e banana frita com carne de vaca", "description": "Ovo e salada", "price": 4500 },
+      { "title": "Batata e banana frita com frango", "description": "Ovo e salada", "price": 4000 },
+      { "title": "Batata e banana frita com peixe", "description": "Ovo e salada", "price": 3800 },
+      { "title": "Fahita de carne", "description": "Fahita de carne", "price": 3500 },
+      { "title": "Fahita mista", "description": "Fahita mista", "price": 3500 },
+      { "title": "Fahita de frango", "description": "Fahita de frango", "price": 3000 },
+      { "title": "Hambúrguer", "description": "Hambúrguer", "price": 3500 },
+      { "title": "Chamussa de carne", "description": "Chamussa de carne", "price": 500 },
+      { "title": "Calulu de peixe", "description": "Calulu de peixe", "price": 3000 },
+      { "title": "Funge com frango", "description": "Molho de tomate e feijão", "price": 3000 },
+      { "title": "Funge com peixe", "description": "Molho de tomate e feijão", "price": 3000 },
+      { "title": "Funge com carne", "description": "Molho de tomate e feijão", "price": 3500 }
+    ]
+  },
+  {
+    "category": "Bebidas",
+    "items": [
+      { "title": "Sumo natural 500 ml", "description": "Melancia, ananás ou manga", "price": 2000 },
+      { "title": "Sumo natural 330 ml", "description": "Melancia, ananás ou manga", "price": 1500 },
+      { "title": "Refrigerante em lata 330 ml", "description": "Coca-Cola, Fanta ou Sprite", "price": 800 },
+      { "title": "Refrigerante em garrafa 300 ml", "description": "Coca-Cola, Fanta ou Sprite", "price": 500 },
+      { "title": "Sumol em lata", "description": "Sumol em lata", "price": 700 },
+      { "title": "Sumol em garrafa", "description": "Sumol em garrafa", "price": 500 },
+      { "title": "Compal em lata 330 ml", "description": "Compal em lata 330 ml", "price": 800 },
+      { "title": "Compal em garrafa", "description": "Compal em garrafa", "price": 400 },
+      { "title": "Speed em lata", "description": "Speed em lata", "price": 800 },
+      { "title": "Red Bull", "description": "Red Bull", "price": 1800 },
+      { "title": "XXL / 3XL", "description": "XXL / 3XL", "price": 700 },
+      { "title": "Vimto / Sagiko", "description": "Vimto / Sagiko", "price": 1200 },
+      { "title": "Top em garrafa", "description": "Top em garrafa", "price": 500 },
+      { "title": "Água pequena", "description": "Água pequena", "price": 200 },
+      { "title": "Água tónica", "description": "Água tónica", "price": 600 },
+      { "title": "Pepsi, Mirinda ou 7 Up 330 ml", "description": "Preço por unidade", "price": 600 }
+    ]
+  }
+]

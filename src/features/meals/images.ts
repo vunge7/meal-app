@@ -9,6 +9,9 @@ const CONTENT_TYPES: Record<string, string> = {
 // Ver serverActions.bodySizeLimit em next.config.ts
 export const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 
+// Antes de ser reduzida no browser (ver src/features/admin/compressImage.ts)
+export const MAX_SOURCE_IMAGE_SIZE = 20 * 1024 * 1024; // 20MB
+
 /** Content-Type a partir do nome do ficheiro, ou null se o nome ou o formato não forem aceites. */
 export function imageContentType(fileName: string): string | null {
     const extension = /^[^/\\]+\.([a-z]+)$/i.exec(fileName)?.[1].toLowerCase();

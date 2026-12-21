@@ -1,36 +1,14 @@
 'use client'
 
 import clsx from "clsx";
-import { useSyncExternalStore } from "react";
 import { restaurant } from "@/src/config/restaurant";
+import { isOpenAt, useMinutesInLuanda } from "../../openingHours";
 
 const { opens, closes } = restaurant.hours;
 
-const toMinutes = (time: string) => {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
-};
-
-// Hora actual em Luanda, em minutos desde a meia-noite
-const nowInLuanda = () => {
-    const parts = new Intl.DateTimeFormat('en-GB', {
-        timeZone: restaurant.timeZone,
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-    }).formatToParts(new Date());
-    const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
-    return get('hour') * 60 + get('minute');
-};
-
-const subscribe = (onChange: () => void) => {
-    const timer = setInterval(onChange, 60 * 1000);
-    return () => clearInterval(timer);
-};
-
 // No servidor não se sabe a hora do cliente: mostra-se só o horário
 export const OpenStatus = ({ className }: { className?: string }) => {
-    const minutes = useSyncExternalStore(subscribe, nowInLuanda, () => null);
+    const minutes = useMinutesInLuanda();
 
     if (minutes === null) {
         return (
@@ -40,7 +18,7 @@ export const OpenStatus = ({ className }: { className?: string }) => {
         );
     }
 
-    const open = minutes >= toMinutes(opens) && minutes < toMinutes(closes);
+    const open = isOpenAt(minutes);
 
     return (
         <p className={clsx("flex items-center gap-2 text-sm", className)}>

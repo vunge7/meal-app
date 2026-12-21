@@ -23,6 +23,16 @@ export const secondaryButtonClassName = clsx(
     "transition-colors hover:border-primary-ink hover:text-primary-ink disabled:opacity-60",
 );
 
+// Ação principal da página (novo prato, nova categoria)
+export const primaryButtonClassName = clsx(
+    "inline-flex items-center gap-1.5",
+    "px-5 py-2.5",
+    "rounded-full",
+    "bg-primary text-primary-contrast",
+    "text-sm font-bold",
+    "transition-opacity hover:bg-primary/90 disabled:opacity-60",
+);
+
 type FormFieldProps = {
     label: string;
     htmlFor: string;

@@ -6,14 +6,15 @@ import { restaurant } from "@/src/config/restaurant";
 import { MealsMenu } from "@/src/features/meals/components/MealsMenu/MealsMenu";
 import { OpenStatus } from "@/src/features/meals/components/OpenStatus/OpenStatus";
 
-// Enquanto o menu carrega: a barra das categorias e linhas com a forma dos pratos
+// Enquanto o menu carrega: a pesquisa, a barra das categorias e linhas com a forma dos pratos
 const MenuSkeleton = () => {
   return (
     <div
       aria-label="A carregar o menu"
       className="mt-6 animate-pulse motion-reduce:animate-none"
     >
-      <div className="flex gap-2 py-2.5">
+      <div className="h-12 rounded-full bg-surface" />
+      <div className="mt-3 flex gap-2 py-2.5">
         {[0, 1, 2].map((chip) => (
           <div key={chip} className="h-11 w-28 shrink-0 rounded-full bg-surface" />
         ))}
@@ -51,7 +52,7 @@ export default function PageMenu() {
             "hover:underline",
           )}>
           <FaWhatsapp aria-hidden size={16} />
-          Pedir pelo WhatsApp
+          Falar pelo WhatsApp
         </a>
       </div>
 
